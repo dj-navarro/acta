@@ -57,10 +57,27 @@ Si tu cuenta es de Google Workspace (de empresa) y solo la vas a usar tú, tambi
 
 ### 4. Publica la app
 
-1. Abre <https://console.cloud.google.com/auth/audience>.
-2. En **Estado de publicación** pulsa **Publicar app** y confirma.
+¿Por qué? Mientras la app está **En pruebas** (en la consola puede salir como «Prueba»), Google corta la conexión cada 7 días y tendrías que volver a conectar. Publicada, no caduca. Publicarla no la hace visible para nadie: sigue siendo tuya y solo la usas tú.
 
-¿Por qué? Mientras la app está **En pruebas**, Google corta la conexión cada 7 días y tendrías que volver a conectar. Publicada, no caduca. Publicarla no la hace visible para nadie: sigue siendo tuya y solo la usas tú.
+Google ya no deja publicar sin una **página principal** y una **política de privacidad**. Si el botón **Publicar app** sale gris con el aviso «Para publicar tu app, debes completar la configuración en la página de desarrollo de la marca», rellénalas primero:
+
+1. Abre <https://console.cloud.google.com/auth/branding>.
+2. En **Dominio de la app**:
+   - **Página principal de la aplicación:** la de tu copia de Acta en GitHub, por ejemplo `https://github.com/<tu-usuario>/acta`.
+   - **Vínculo a la Política de Privacidad de la aplicación:** esta guía, que explica qué guarda Acta: `https://github.com/<tu-usuario>/acta/blob/main/docs/GOOGLE.md`.
+   - Las **Condiciones del Servicio** pueden quedar vacías.
+3. En **Dominios autorizados** pulsa **Agregar un dominio** y escribe el dominio de esos enlaces (con los de arriba, `github.com`). Si falta, Google lo avisa en rojo: «Falta el dominio …».
+4. Pulsa **Guardar** al final de la página. Debe salir «Se guardaron los cambios de marca».
+
+No subas logotipo: con logotipo, Google exige verificar la app.
+
+Después, publica:
+
+1. Abre <https://console.cloud.google.com/auth/audience>.
+2. En **Estado de publicación** pulsa **Publicar app**. Google pregunta «¿Quieres cambiar al modo de producción?»: pulsa **Confirmar**.
+3. El estado pasa a **En producción**.
+
+Arriba saldrá «Tu app requiere una verificación». Puedes ignorarlo: la verificación solo hace falta para pasar de 100 usuarios o para quitar el aviso de «app no verificada» al conectar (paso 6). Para tu propio uso no la necesitas.
 
 ### 5. Crea el cliente de escritorio y descarga el archivo
 
@@ -93,7 +110,9 @@ Para añadir otra cuenta (la del trabajo, por ejemplo): **Añadir otra cuenta de
 | «Ese cliente es de tipo Aplicación web» | En el paso 5 elegiste otro tipo. Crea un cliente nuevo de tipo **App de escritorio** y carga su archivo. |
 | «La API de Google Calendar está desactivada» | Te saltaste el paso 2, o lo hiciste en otro proyecto. Acta muestra un botón **Activar la API**. Actívala, espera un minuto y pulsa ↻ en la cuenta. |
 | «Acceso bloqueado: Acta no ha completado el proceso de verificación de Google» | La app sigue **En pruebas** y tu correo no está en la lista de usuarios de prueba. Haz el paso 4 (publicar). |
-| Te desconecta cada semana | La app sigue **En pruebas**. Haz el paso 4 y vuelve a conectar. |
+| Te desconecta cada semana, o «La sesión de Google de … ha caducado (Token has been expired or revoked)» | La app sigue **En pruebas**. Haz el paso 4 y vuelve a conectar. |
+| **Publicar app** sale gris | Faltan la página principal, la política de privacidad o su dominio autorizado. Mira el paso 4. |
+| La cuenta aparece conectada pero sin calendarios ni reuniones | Pulsa ↻ en la cuenta: Acta mostrará el error. Casi siempre es la sesión caducada (fila de arriba) o la API desactivada (paso 2). |
 | «El puerto … está ocupado por otra app» | Otra aplicación usa el puerto que Acta abre durante el inicio de sesión. Ciérrala o reinicia el ordenador y vuelve a intentarlo. |
 | «Google no devolvió permiso permanente» | Entra en <https://myaccount.google.com/connections>, quita **Acta** y vuelve a conectar. |
 | El navegador no se abre al pulsar Conectar | Comprueba que tienes un navegador predeterminado. En el Mac: Ajustes del Sistema → Escritorio y Dock → Navegador web por omisión. |
