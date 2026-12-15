@@ -290,6 +290,24 @@ pnpm run smoke
 
 `smoke` arranca el servidor empaquetado, comprueba que ignora `.env.local` y que crea la base de datos en el directorio de datos.
 
+## Privacidad: qué sale de tu ordenador
+
+Depende de cómo lo configures. Si trabajas con datos de clientes, léelo antes.
+
+| Qué | Adónde va |
+|---|---|
+| **Móvil en la misma wifi** | Directo al PC por HTTPS, con un certificado que crea el propio PC. No pasa por Internet. |
+| **Móvil fuera de casa (túnel de Cloudflare)** | Opcional y desactivado por defecto. **No es cifrado de extremo a extremo**: el audio va cifrado (TLS) hasta Cloudflare, que lo descifra en su borde y lo reenvía al PC, así que Cloudflare podría verlo en claro. El código de emparejamiento también pasa por Cloudflare (en la conexión en directo va en la dirección). |
+| **Transcripción con Groq, OpenAI o Deepgram** | El audio se envía al servidor del proveedor. |
+| **Transcripción local (whisper.cpp)** | El audio no sale del ordenador. Hay que elegir «Local» en Ajustes: si hay una clave de Groq, OpenAI o Deepgram, Acta usa esa por defecto. Hoy busca `whisper-cli` en las rutas de Homebrew de macOS. |
+| **Resúmenes, chat y repaso del dictado** | Los hace un modelo de lenguaje en la nube (OpenAI, Groq, Anthropic o tu suscripción de Claude vía Claude Code). **El texto sale del ordenador**, aunque la transcripción sea local. No hay todavía un modelo de texto local. |
+
+Para reuniones sensibles:
+
+- Graba con el móvil **en la misma wifi** y deja el túnel apagado.
+- Si necesitas conectarte desde fuera, una VPN privada (Tailscale, WireGuard) sí cifra de extremo a extremo. Acta no la integra todavía; el túnel de Cloudflare no sustituye a una VPN.
+- Elige la transcripción local y ten presente que los resúmenes y el repaso del dictado siguen necesitando un modelo en la nube.
+
 ## Límites conocidos
 
 - La cancelación de eco de Apple a veces no arranca (error -10875). Con auriculares no hay eco; si no, Acta compara el texto de los dos canales.
