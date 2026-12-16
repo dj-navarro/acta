@@ -79,19 +79,35 @@ function tokenOk(given: string) {
 
 // ---------- addresses and certificate ----------
 const SKIP_IFACE = /vethernet|virtualbox|vmware|hyper-v|wsl|loopback|proton|wireguard|wintun|tap-|openvpn|zerotier|docker|bluetooth/i;
+/** Private VPNs where the phone can join the same network as this computer (Tailscale, WireGuard, ZeroTier). */
+const VPN_IFACE = /tailscale|wireguard|zerotier|^wg\d|^zt/i;
+/** Commercial VPNs for browsing: the phone never shares their network, so they stay out. */
+const NEVER_IFACE = /proton|wintun|nordlynx|mullvad|openvpn|tap-/i;
 
-/** Local network addresses a phone on the same Wi-Fi can reach, best first. */
+const vpnLabel = (name: string) => {
+  if (/tailscale/i.test(name)) return 'VPN · Tailscale';
+  if (/zerotier|^zt/i.test(name)) return 'VPN · ZeroTier';
+  if (/wireguard|^wg\d/i.test(name)) return 'VPN · WireGuard';
+  return `VPN · ${name}`;
+};
+
+/**
+ * Addresses a phone can reach, best first: the local Wi-Fi first and, last of all,
+ * a private VPN the phone may share (never the default while there is a local network).
+ */
 export function lanAddresses() {
-  const out: { name: string; address: string }[] = [];
+  const out: { name: string; address: string; vpn: boolean }[] = [];
   for (const [name, list] of Object.entries(os.networkInterfaces())) {
-    if (SKIP_IFACE.test(name)) continue;
+    if (NEVER_IFACE.test(name)) continue;
+    const vpn = VPN_IFACE.test(name);
+    if (!vpn && SKIP_IFACE.test(name)) continue;
     for (const a of list || []) {
       if (a.family !== 'IPv4' || a.internal || a.address.startsWith('169.254.')) continue;
-      out.push({ name, address: a.address });
+      out.push({ name: vpn ? vpnLabel(name) : name, address: a.address, vpn });
     }
   }
   const rank = (ip: string) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ? 2 : ip.startsWith('100.') ? 4 : 3);
-  return out.sort((x, y) => rank(x.address) - rank(y.address));
+  return out.sort((x, y) => Number(x.vpn) - Number(y.vpn) || rank(x.address) - rank(y.address));
 }
 
 async function certificate(ips: string[]) {
@@ -532,8 +548,8 @@ export async function remoteInfo(preferred?: string) {
     void writeLinkFiles();
   }
   const t = token();
-  const urls = addrs.map((a) => ({ ...a, url: `https://${a.address}:${port}/#t=${t}` }));
-  if (tunnel && ts.status === 'ready' && ts.url) urls.unshift({ name: 'desde cualquier red', address: TUNNEL, url: `${ts.url}/#t=${t}` });
+  const urls: { name: string; address: string; vpn: boolean; url: string }[] = addrs.map((a) => ({ ...a, url: `https://${a.address}:${port}/#t=${t}` }));
+  if (tunnel && ts.status === 'ready' && ts.url) urls.unshift({ name: 'desde cualquier red', address: TUNNEL, vpn: false, url: `${ts.url}/#t=${t}` });
   const chosen = urls.find((u) => u.address === preferred) || urls[0];
   const qr = enabled && chosen ? await QRCode.toString(chosen.url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }) : '';
   return {
@@ -541,7 +557,7 @@ export async function remoteInfo(preferred?: string) {
     port,
     running: !!server,
     error: lastError,
-    addresses: urls.map((u) => ({ name: u.name, address: u.address })),
+    addresses: urls.map((u) => ({ name: u.name, address: u.address, vpn: u.vpn })),
     address: chosen?.address || '',
     url: enabled && chosen ? chosen.url : '',
     qr,

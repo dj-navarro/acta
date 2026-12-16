@@ -8,7 +8,7 @@ type RemoteInfo = {
   port: number;
   running: boolean;
   error: string;
-  addresses: { name: string; address: string }[];
+  addresses: { name: string; address: string; vpn?: boolean }[];
   address: string;
   url: string;
   qr: string;
@@ -99,6 +99,9 @@ export function MobileCard() {
                     {info.addresses.map((a) => <option key={a.address} value={a.address}>{a.address === 'internet' ? 'Cualquier red (túnel)' : `${a.address} · ${a.name}`}</option>)}
                   </select>
                 </label>
+              )}
+              {info.addresses.find((a) => a.address === info.address)?.vpn && (
+                <div className="text-[12px] text-ink-4">Esta dirección es de tu VPN privada: el móvil tiene que estar conectado a la misma VPN. A diferencia del túnel de Cloudflare, el audio va cifrado de extremo a extremo entre el móvil y este ordenador.</div>
               )}
               {info.qrFile && (
                 <div className="text-[12px] text-ink-4">El código actual también se guarda en <code className="text-[11.5px]">{info.qrFile}</code>, para mandártelo por Telegram si reinicias Acta fuera de casa.{info.qrMirror ? <> Copia en <code className="text-[11.5px]">{info.qrMirror}</code>.</> : null}</div>
