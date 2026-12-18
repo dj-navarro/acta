@@ -305,7 +305,7 @@ Depende de cómo lo configures. Si trabajas con datos de clientes, léelo antes.
 Para reuniones sensibles:
 
 - Graba con el móvil **en la misma wifi** y deja el túnel apagado.
-- Si necesitas conectarte desde fuera, una VPN privada (Tailscale, WireGuard) sí cifra de extremo a extremo. Acta no la integra todavía; el túnel de Cloudflare no sustituye a una VPN.
+- Si necesitas conectarte desde fuera, una VPN privada (Tailscale, WireGuard, ZeroTier) sí cifra de extremo a extremo y el túnel de Cloudflare no la sustituye. Si el ordenador tiene una, Acta ofrece su dirección en Ajustes → Móvil, en el selector «Red» (nunca como opción por defecto), y el móvil tiene que estar conectado a la misma VPN. Todavía no está probado con un Tailscale real.
 - Elige la transcripción local y ten presente que los resúmenes y el repaso del dictado siguen necesitando un modelo en la nube.
 
 ## Límites conocidos
